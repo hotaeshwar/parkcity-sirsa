@@ -53,3 +53,18 @@ body {
 .psv-canvas-container:active {
   cursor: grabbing;
 }
+
+@keyframes aboutSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-about-slide-up {
+  animation: aboutSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

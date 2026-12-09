@@ -67,6 +67,11 @@ export default function HomeClient() {
   const [activeFullscreen, setActiveFullscreen] = useState(null);
   const [galleryFilter, setGalleryFilter] = useState("all");
   const [projectStatusTab, setProjectStatusTab] = useState("Ongoing");
+  const [heroLayout, setHeroLayout] = useState({
+    height: "100vh",
+    minHeight: "400px",
+    objectPosition: "center center",
+  });
 
   const parkcity = PROJECTS["parkcity-mall"];
   const anantam = PROJECTS["anantam-homes-sirsa"];
@@ -81,11 +86,137 @@ export default function HomeClient() {
       ? ALL_PANORAMAS
       : ALL_PANORAMAS.filter((item) => item.projectId === galleryFilter);
 
+  // Hero responsive height & 16:9 aspect-ratio calculation matching mobile, iPad, and desktop
+  useEffect(() => {
+    const updateHeroLayout = () => {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+
+      const isIPad =
+        (width === 768 && height === 1024) ||
+        (width === 820 && height === 1180) ||
+        (width === 834 && height === 1194) ||
+        (width === 1024 && height === 1366) ||
+        (height === 768 && width === 1024) ||
+        (height === 820 && width === 1180) ||
+        (height === 834 && width === 1194) ||
+        (height === 1024 && width === 1366) ||
+        navigator.userAgent.includes("iPad") ||
+        (navigator.userAgent.includes("Macintosh") && "ontouchend" in document);
+
+      const isSmall = width < 768 && !isIPad;
+      const screenRatio = width / height;
+      const mediaRatio = 16 / 9;
+
+      let containerHeight = "100vh";
+      if (width < 768 && !isIPad) {
+        containerHeight = `${Math.min(height * 0.6, 500)}px`;
+      } else if (isIPad) {
+        containerHeight = `${Math.min(width * 0.5625, height * 0.6)}px`;
+      } else if (width < 1024) {
+        containerHeight = `${Math.min(height * 0.7, 600)}px`;
+      }
+
+      const objectPosition =
+        isIPad || screenRatio > mediaRatio ? "center center" : "center 40%";
+
+      setHeroLayout({
+        height: containerHeight,
+        minHeight: isSmall ? "300px" : "400px",
+        objectPosition,
+      });
+    };
+
+    updateHeroLayout();
+
+    let resizeTimeout;
+    const onResize = () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(updateHeroLayout, 150);
+    };
+    const onOrientationChange = () => {
+      setTimeout(updateHeroLayout, 250);
+    };
+
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("orientationchange", onOrientationChange, {
+      passive: true,
+    });
+    return () => {
+      clearTimeout(resizeTimeout);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onOrientationChange);
+    };
+  }, []);
+
   useEffect(() => {
     const timer = setInterval(() => {
       setHeroIndex((prev) => (prev + 1) % HERO_SLIDES.length);
     }, 5500);
     return () => clearInterval(timer);
+  }, []);
+
+  // Hero responsive height & 16:9 aspect-ratio calculation matching mobile, iPad, and desktop
+  useEffect(() => {
+    const updateHeroLayout = () => {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+
+      const isIPad =
+        (width === 768 && height === 1024) ||
+        (width === 820 && height === 1180) ||
+        (width === 834 && height === 1194) ||
+        (width === 1024 && height === 1366) ||
+        (height === 768 && width === 1024) ||
+        (height === 820 && width === 1180) ||
+        (height === 834 && width === 1194) ||
+        (height === 1024 && width === 1366) ||
+        navigator.userAgent.includes("iPad") ||
+        (navigator.userAgent.includes("Macintosh") && "ontouchend" in document);
+
+      const isSmall = width < 768 && !isIPad;
+      const screenRatio = width / height;
+      const mediaRatio = 16 / 9;
+
+      let containerHeight = "100vh";
+      if (width < 768 && !isIPad) {
+        containerHeight = `${Math.min(height * 0.6, 500)}px`;
+      } else if (isIPad) {
+        containerHeight = `${Math.min(width * 0.5625, height * 0.6)}px`;
+      } else if (width < 1024) {
+        containerHeight = `${Math.min(height * 0.7, 600)}px`;
+      }
+
+      const objectPosition =
+        isIPad || screenRatio > mediaRatio ? "center center" : "center 40%";
+
+      setHeroLayout({
+        height: containerHeight,
+        minHeight: isSmall ? "300px" : "400px",
+        objectPosition,
+      });
+    };
+
+    updateHeroLayout();
+
+    let resizeTimeout;
+    const onResize = () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(updateHeroLayout, 150);
+    };
+    const onOrientationChange = () => {
+      setTimeout(updateHeroLayout, 250);
+    };
+
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("orientationchange", onOrientationChange, {
+      passive: true,
+    });
+    return () => {
+      clearTimeout(resizeTimeout);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onOrientationChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -129,8 +260,14 @@ export default function HomeClient() {
 
   return (
     <div ref={pageRef} className="bg-white text-ashar-text">
-      {/* 01 — HERO IMAGE SLIDER (CLEAN EMBEDDED TEXT, CLICK TO OPEN 360° VIEW) */}
-      <section className="relative h-[68vh] min-h-[520px] sm:h-[76vh] lg:h-[82vh] w-full overflow-hidden bg-ashar-navy text-white">
+      {/* 01 — HERO IMAGE SLIDER (RESPONSIVE RATIO & IPAD/MOBILE HEIGHTS, CLICK TO OPEN 360° VIEW) */}
+      <section
+        className="relative w-full overflow-hidden bg-ashar-navy text-white"
+        style={{
+          height: heroLayout.height,
+          minHeight: heroLayout.minHeight,
+        }}
+      >
         {HERO_SLIDES.map((slide, idx) => (
           <div
             key={slide.id}
@@ -155,6 +292,7 @@ export default function HomeClient() {
               src={slide.src}
               alt={slide.title}
               className="h-full w-full object-cover"
+              style={{ objectPosition: heroLayout.objectPosition }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ashar-navy/95 via-ashar-navy/45 to-ashar-navy/15" />
             <div className="absolute inset-0 bg-gradient-to-r from-ashar-navy/75 via-ashar-navy/25 to-transparent" />
@@ -162,7 +300,7 @@ export default function HomeClient() {
         ))}
 
         {/* Clean Embedded Hero Content */}
-        <div className="pointer-events-none relative z-20 flex h-full flex-col justify-end px-5 pb-20 sm:px-8 sm:pb-16 lg:px-12 lg:pb-16">
+        <div className="pointer-events-none relative z-20 flex h-full flex-col justify-end px-5 pb-6 sm:px-8 sm:pb-10 lg:px-12 lg:pb-14">
           <div className="mx-auto w-full max-w-7xl">
             <p className="hero-stagger inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.24em] text-ashar-gold drop-shadow-sm">
               {currentSlide.projectName}
@@ -210,77 +348,70 @@ export default function HomeClient() {
         </div>
       </section>
 
-      {/* 02 — ABOUT US / BRAND MANIFESTO (ASHAR.IN AUTOMATIC VERTICAL BOTTOM-TO-TOP SLIDESHOW) */}
+      {/* 02 — ABOUT US / BRAND MANIFESTO (AUTOMATIC BOTTOM-TO-TOP SLIDESHOW, RESPONSIVE ON ALL SCREENS) */}
       <section
         id="manifesto"
-        className="bg-white py-16 sm:py-20 lg:py-24 overflow-hidden"
+        className="bg-white py-12 sm:py-16 lg:py-24 overflow-hidden"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-          <div className="relative flex flex-col lg:flex-row lg:items-center gap-6">
-            {/* Vertical Slide Viewport */}
-            <div className="relative flex-1 overflow-hidden h-[500px] sm:h-[540px] md:h-[560px] lg:h-[420px]">
-              <div
-                className="h-full w-full transition-transform duration-700 ease-in-out"
-                style={{ transform: `translateY(-${aboutIndex * 100}%)` }}
-              >
-                {ABOUT_SLIDES.map((slide, idx) => {
-                  const isActive = idx === aboutIndex;
-                  return (
-                    <div
-                      key={slide.key}
-                      aria-hidden={!isActive}
-                      className="h-full w-full shrink-0 grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-14"
-                    >
-                      {/* Left: Architectural Image */}
-                      <div className="lg:col-span-6">
-                        <button
-                          type="button"
-                          onClick={() => setActiveFullscreen(slide.panorama)}
-                          tabIndex={isActive ? 0 : -1}
-                          className="group relative block w-full overflow-hidden rounded-md border border-ashar-dark/10 border-b-4 border-b-ashar-gold bg-ashar-cream text-left shadow-md"
-                        >
-                          <div className="aspect-[16/10] sm:aspect-[16/9] lg:aspect-[16/10] w-full overflow-hidden">
-                            <img
-                              src={slide.panorama.src}
-                              alt={slide.panorama.title}
-                              loading="lazy"
-                              className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                            />
-                          </div>
-                          <div className="flex items-center justify-between bg-ashar-cream px-4 py-3 sm:px-5">
-                            <span className="text-xs font-semibold text-ashar-dark truncate pr-2">
-                              {slide.panorama.title}
-                            </span>
-                            <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ashar-gold">
-                              <Compass className="h-3.5 w-3.5" />
-                              <span>360° View</span>
-                            </span>
-                          </div>
-                        </button>
-                      </div>
-
-                      {/* Right: Editorial Text */}
-                      <div className="lg:col-span-6 space-y-4">
-                        <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-ashar-gold">
-                          {slide.eyebrow}
-                        </p>
-                        <h2 className="font-display text-2xl sm:text-4xl lg:text-[42px] font-bold leading-[1.15] text-ashar-dark">
-                          {slide.titlePrefix}{" "}
-                          <span className="font-serif italic font-normal text-ashar-gold">
-                            {slide.titleAccent}
+          <div className="flex flex-col lg:flex-row lg:items-center gap-6">
+            {/* Active Slide (natural height on small screens, instant zero-delay bottom-to-top animation) */}
+            <div className="flex-1 overflow-hidden">
+              {(() => {
+                const slide = ABOUT_SLIDES[aboutIndex];
+                return (
+                  <div
+                    key={slide.key}
+                    className="animate-about-slide-up grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-14"
+                  >
+                    {/* Left: Architectural Image */}
+                    <div className="lg:col-span-6">
+                      <button
+                        type="button"
+                        onClick={() => setActiveFullscreen(slide.panorama)}
+                        className="group relative block w-full overflow-hidden rounded-md border border-ashar-dark/10 border-b-4 border-b-ashar-gold bg-ashar-cream text-left shadow-md"
+                      >
+                        <div className="aspect-[16/10] sm:aspect-[16/9] lg:aspect-[16/10] w-full overflow-hidden">
+                          <img
+                            src={slide.panorama.src}
+                            alt={slide.panorama.title}
+                            loading="eager"
+                            className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between bg-ashar-cream px-4 py-3 sm:px-5">
+                          <span className="text-xs font-semibold text-ashar-dark truncate pr-2">
+                            {slide.panorama.title}
                           </span>
-                        </h2>
-                        <p className="text-sm sm:text-base leading-relaxed text-ashar-muted">
-                          {slide.body}
-                        </p>
-                        <p className="text-xs sm:text-sm font-medium text-ashar-dark/80 border-l-2 border-ashar-gold pl-3.5">
-                          {slide.subtext}
-                        </p>
-                      </div>
+                          <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ashar-gold">
+                            <Compass className="h-3.5 w-3.5" />
+                            <span>360° View</span>
+                          </span>
+                        </div>
+                      </button>
                     </div>
-                  );
-                })}
-              </div>
+
+                    {/* Right: Editorial Text */}
+                    <div className="lg:col-span-6 space-y-3 sm:space-y-4">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-ashar-gold">
+                        {slide.eyebrow}
+                      </p>
+                      <h2 className="font-display text-2xl sm:text-4xl lg:text-[42px] font-bold leading-[1.15] text-ashar-dark">
+                        {slide.titlePrefix}{" "}
+                        <span className="font-serif italic font-normal text-ashar-gold">
+                          {slide.titleAccent}
+                        </span>
+                      </h2>
+                      <p className="text-sm sm:text-base leading-relaxed text-ashar-muted">
+                        {slide.body}
+                      </p>
+                      <p className="text-xs sm:text-sm font-medium text-ashar-dark/80 border-l-2 border-ashar-gold pl-3.5">
+                        {slide.subtext}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Vertical Slide Indicators */}
