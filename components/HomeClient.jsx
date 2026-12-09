@@ -362,10 +362,10 @@ export default function HomeClient() {
                 return (
                   <div
                     key={slide.key}
-                    className="animate-about-slide-up grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-14"
+                    className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-14"
                   >
-                    {/* Left: Architectural Image */}
-                    <div className="lg:col-span-6">
+                    {/* Left: Architectural Image (slides bottom-to-top) */}
+                    <div className="animate-about-slide-up lg:col-span-6">
                       <button
                         type="button"
                         onClick={() => setActiveFullscreen(slide.panorama)}
@@ -391,8 +391,8 @@ export default function HomeClient() {
                       </button>
                     </div>
 
-                    {/* Right: Editorial Text */}
-                    <div className="lg:col-span-6 space-y-3 sm:space-y-4">
+                    {/* Right: Editorial Text (slides in reverse: top-to-bottom) */}
+                    <div className="animate-about-slide-down lg:col-span-6 space-y-3 sm:space-y-4">
                       <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-ashar-gold">
                         {slide.eyebrow}
                       </p>
