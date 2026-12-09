@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@import "@photo-sphere-viewer/core/index.css";
+
+@theme inline {
+  --font-display: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Montserrat", system-ui, -apple-system, sans-serif;
+
+  /* Exact Ashar.in color palette */
+  --color-ashar-gold: #c88a24;
+  --color-ashar-gold-dark: #a97219;
+  --color-ashar-navy: #182e37;
+  --color-ashar-navy-deep: #17333e;
+  --color-ashar-dark: #231f20;
+  --color-ashar-text: #30343a;
+  --color-ashar-light: #ffffff;
+  --color-ashar-cream: #f8f9fa;
+  --color-ashar-muted: #6c757d;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+body {
+  background-color: #ffffff;
+  color: #30343a;
+  font-family: "Montserrat", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.psv-container {
+  font-family: "Montserrat", system-ui, sans-serif;
+}
+
+.psv-canvas-container {
+  cursor: grab;
+}
+
+.psv-canvas-container:active {
+  cursor: grabbing;
+}
