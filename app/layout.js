@@ -8,9 +8,11 @@ export const metadata = {
   description:
     "Spaces That Inspire. Experiences That Last. Explore Parkcity Mall and Anantam Homes, Sirsa.",
   icons: {
-    icon: "/images/logo.png",
-    shortcut: "/images/logo.png",
-    apple: "/images/logo.png",
+    icon: [
+      { url: "/images/logo.png?v=2", type: "image/png" },
+    ],
+    shortcut: "/images/logo.png?v=2",
+    apple: "/images/logo.png?v=2",
   },
 };
 
