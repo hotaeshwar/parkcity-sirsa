@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowLeft, ArrowUpRight, Compass, MapPin } from "lucide-react";
-import FullscreenPanoramaModal from "./FullscreenPanoramaModal";
+import { ArrowLeft, ArrowUpRight, FileDown, Maximize2, X } from "lucide-react";
 import EnquirySection from "./EnquirySection";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -13,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 export default function ProjectDetailClient({ project, relatedProject }) {
   const pageRef = useRef(null);
   const [selectedScene, setSelectedScene] = useState(project.panoramas[0]);
-  const [activeFullscreen, setActiveFullscreen] = useState(null);
+  const [lightboxItem, setLightboxItem] = useState(null);
 
   const exteriorScenes = project.panoramas.filter((p) =>
     ["Exterior", "Arrival", "Landscape"].includes(p.category)
@@ -25,9 +24,9 @@ export default function ProjectDetailClient({ project, relatedProject }) {
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.from(".project-hero-stagger", {
-        y: 24,
+        y: 22,
         opacity: 0,
-        duration: 0.85,
+        duration: 0.8,
         stagger: 0.1,
         ease: "power3.out",
         clearProps: "transform",
@@ -35,14 +34,14 @@ export default function ProjectDetailClient({ project, relatedProject }) {
 
       gsap.utils.toArray(".project-reveal").forEach((el) => {
         gsap.from(el, {
-          y: 26,
+          y: 24,
           opacity: 0,
-          duration: 0.75,
+          duration: 0.7,
           ease: "power2.out",
-          clearProps: "transform",
+          clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: el,
-            start: "top 88%",
+            start: "top 90%",
             once: true,
           },
         });
@@ -52,75 +51,67 @@ export default function ProjectDetailClient({ project, relatedProject }) {
     return () => ctx.revert();
   }, [project.slug]);
 
+  useEffect(() => {
+    if (!lightboxItem) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => {
+      if (e.key === "Escape") setLightboxItem(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [lightboxItem]);
+
   return (
-    <div ref={pageRef} className="bg-white text-ashar-text">
-      {/* HERO (NORMAL IMAGE -> CLICK TO OPEN 360° VIEW) */}
-      <section className="relative h-[64vh] min-h-[480px] sm:h-[70vh] lg:h-[76vh] w-full overflow-hidden bg-ashar-navy text-white">
-        <div
-          onClick={() => setActiveFullscreen(project.panoramas[0])}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              setActiveFullscreen(project.panoramas[0]);
-            }
-          }}
-          className="absolute inset-0 cursor-pointer"
-        >
-          <img
-            src={project.panoramas[0].src}
-            alt={project.panoramas[0].title}
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-ashar-navy/95 via-ashar-navy/35 to-ashar-navy/20" />
-        </div>
+    <div ref={pageRef} className="bg-ashar-light text-ashar-text">
+      {/* CLEAN UNCLUTTERED HERO */}
+      <section className="relative h-[58vh] min-h-[300px] sm:min-h-[400px] sm:h-[66vh] lg:h-[74vh] w-full overflow-hidden bg-ashar-navy text-white">
+        <img
+          src={project.heroImage}
+          alt={project.name}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-ashar-navy/85 via-ashar-navy/15 to-transparent" />
 
-        <div className="pointer-events-none relative z-10 flex h-full flex-col justify-end px-4 pb-12 pt-20 sm:px-6 sm:pb-14 lg:px-10 lg:pb-16">
-          <div className="mx-auto w-full max-w-7xl">
-            <Link
-              href="/"
-              className="project-hero-stagger pointer-events-auto inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/85 transition hover:text-ashar-gold"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back to Home</span>
-            </Link>
-
-            <p className="project-hero-stagger mt-4 text-[11px] font-bold uppercase tracking-[0.26em] text-ashar-gold">
-              Project {project.number} · {project.category}
-            </p>
-            <h1 className="project-hero-stagger mt-2 font-display text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white">
-              {project.name}
-            </h1>
-            <p className="project-hero-stagger mt-2.5 flex items-center gap-2 text-xs sm:text-sm font-medium uppercase tracking-[0.14em] text-white/80">
-              <MapPin className="h-4 w-4 text-ashar-gold" />
-              <span>{project.location}</span>
-            </p>
-            <p className="project-hero-stagger mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-white/85">
-              {project.tagline}
-            </p>
-
-            <div className="project-hero-stagger pointer-events-auto mt-6">
-              <button
-                type="button"
-                onClick={() => setActiveFullscreen(project.panoramas[0])}
-                className="inline-flex items-center gap-2 rounded-sm bg-ashar-gold px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-ashar-gold-dark"
+        <div className="relative z-10 flex h-full flex-col justify-end px-4 pb-6 sm:px-8 sm:pb-10 lg:px-12 lg:pb-12">
+          <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <Link
+                href="/"
+                className="project-hero-stagger inline-flex items-center gap-1.5 rounded-full border border-white/35 bg-ashar-navy/60 px-4 py-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-xs transition hover:border-ashar-gold hover:text-ashar-gold"
               >
-                <Compass className="h-4 w-4" />
-                <span>Explore in 360°</span>
-              </button>
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Back to Home</span>
+              </Link>
+              <h1 className="project-hero-stagger mt-3 font-display text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white drop-shadow-sm">
+                {project.name}
+              </h1>
             </div>
+
+            {project.pdfUrl && (
+              <a
+                href={project.pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="project-hero-stagger inline-flex w-fit items-center gap-2 rounded-full bg-ashar-gold px-5 py-2.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-ashar-navy shadow-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-ashar-gold-dark hover:shadow-md active:scale-95"
+              >
+                <FileDown className="h-3.5 w-3.5" />
+                <span>Download Plan PDF</span>
+              </a>
+            )}
           </div>
         </div>
       </section>
 
       {/* PROJECT INTRODUCTION */}
-      <section className="bg-white py-16 sm:py-20 lg:py-24">
+      <section className="bg-ashar-light py-16 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <div className="project-reveal grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-5">
               <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-ashar-gold">
-                Design Philosophy
+                Design Philosophy · {project.location}
               </p>
               <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold leading-tight text-ashar-dark">
                 Designed Around{" "}
@@ -141,15 +132,15 @@ export default function ProjectDetailClient({ project, relatedProject }) {
         </div>
       </section>
 
-      {/* 360° ARCHITECTURAL EXPLORATION (PREVIEW IMAGE -> CLICK FOR 360° VIEW) */}
-      <section className="border-t border-ashar-dark/10 bg-ashar-cream py-16 sm:py-20 lg:py-24">
+      {/* ARCHITECTURAL VIEWS & PLANS */}
+      <section className="border-t border-ashar-dark/10 bg-white py-16 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <div className="project-reveal">
             <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-ashar-gold">
-              Interactive 360° Studio
+              Visual Showcase
             </p>
             <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-ashar-dark">
-              360° Architectural Exploration
+              Architectural Views &amp; Plans
             </h2>
           </div>
 
@@ -161,10 +152,10 @@ export default function ProjectDetailClient({ project, relatedProject }) {
                   key={pano.id}
                   type="button"
                   onClick={() => setSelectedScene(pano)}
-                  className={`rounded-sm px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition ${
+                  className={`rounded-full px-4 py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] transition-all duration-300 ease-out hover:-translate-y-0.5 active:scale-95 ${
                     active
-                      ? "bg-ashar-gold text-white"
-                      : "border border-ashar-dark/15 bg-white text-ashar-dark hover:border-ashar-gold"
+                      ? "bg-ashar-gold text-ashar-navy shadow-sm"
+                      : "border border-ashar-dark/15 bg-ashar-light text-ashar-dark hover:border-ashar-gold"
                   }`}
                 >
                   {pano.title.replace(" Panorama", "")}
@@ -175,17 +166,17 @@ export default function ProjectDetailClient({ project, relatedProject }) {
 
           <button
             type="button"
-            onClick={() => setActiveFullscreen(selectedScene)}
-            className="project-reveal group mt-8 block w-full overflow-hidden rounded-md border border-ashar-dark/10 bg-white text-left shadow-sm"
+            onClick={() => setLightboxItem(selectedScene)}
+            className="project-reveal group mt-8 block w-full overflow-hidden rounded-md border border-ashar-dark/10 bg-ashar-light text-left shadow-sm"
           >
-            <div className="aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden">
+            <div className="h-[260px] sm:h-[380px] md:h-[460px] lg:h-[520px] w-full overflow-hidden bg-white flex items-center justify-center p-2 sm:p-4">
               <img
                 src={selectedScene.src}
                 alt={selectedScene.title}
-                className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                className="max-h-full max-w-full object-contain transition duration-500 group-hover:scale-[1.02]"
               />
             </div>
-            <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-ashar-dark/10">
               <div>
                 <h3 className="font-display text-xl sm:text-2xl font-bold text-ashar-dark">
                   {selectedScene.title}
@@ -195,8 +186,8 @@ export default function ProjectDetailClient({ project, relatedProject }) {
                 </p>
               </div>
               <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-ashar-gold">
-                <Compass className="h-4 w-4" />
-                <span>Open 360° View</span>
+                <Maximize2 className="h-4 w-4" />
+                <span>Zoom View</span>
               </span>
             </div>
           </button>
@@ -204,12 +195,12 @@ export default function ProjectDetailClient({ project, relatedProject }) {
       </section>
 
       {/* INTERIOR & EXTERIOR EXPERIENCES */}
-      <section className="border-t border-ashar-dark/10 bg-white py-16 sm:py-20 lg:py-24">
+      <section className="border-t border-ashar-dark/10 bg-ashar-light py-16 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 space-y-16">
           {exteriorScenes.length > 0 && (
             <div className="project-reveal">
               <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-ashar-gold">
-                Exterior &amp; Grounds
+                Exterior &amp; Masterplan
               </p>
               <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-ashar-dark">
                 Arrival &amp; Architectural Setting
@@ -219,8 +210,8 @@ export default function ProjectDetailClient({ project, relatedProject }) {
                   <button
                     key={pano.id}
                     type="button"
-                    onClick={() => setActiveFullscreen(pano)}
-                    className="group overflow-hidden rounded-md border border-ashar-dark/10 bg-ashar-cream text-left transition hover:border-ashar-gold hover:shadow-md"
+                    onClick={() => setLightboxItem(pano)}
+                    className="group overflow-hidden rounded-md border border-ashar-dark/10 bg-white text-left transition hover:border-ashar-gold hover:shadow-md"
                   >
                     <div className="aspect-[16/9] overflow-hidden">
                       <img
@@ -257,8 +248,8 @@ export default function ProjectDetailClient({ project, relatedProject }) {
                   <button
                     key={pano.id}
                     type="button"
-                    onClick={() => setActiveFullscreen(pano)}
-                    className="group overflow-hidden rounded-md border border-ashar-dark/10 bg-ashar-cream text-left transition hover:border-ashar-gold hover:shadow-md"
+                    onClick={() => setLightboxItem(pano)}
+                    className="group overflow-hidden rounded-md border border-ashar-dark/10 bg-white text-left transition hover:border-ashar-gold hover:shadow-md"
                   >
                     <div className="aspect-[16/9] overflow-hidden">
                       <img
@@ -289,7 +280,7 @@ export default function ProjectDetailClient({ project, relatedProject }) {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <div className="project-reveal max-w-2xl">
             <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-ashar-gold">
-              Summary &amp; Demo Specifications
+              Key Approvals &amp; Specifications
             </p>
             <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-white">
               {project.shortName} Highlights
@@ -319,9 +310,9 @@ export default function ProjectDetailClient({ project, relatedProject }) {
 
       {/* RELATED CONTENT */}
       {relatedProject && (
-        <section className="border-t border-ashar-dark/10 bg-white py-16 sm:py-20">
+        <section className="border-t border-ashar-dark/10 bg-ashar-light py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-            <div className="project-reveal flex flex-col gap-6 rounded-md border border-ashar-dark/10 border-l-4 border-l-ashar-gold bg-ashar-cream p-6 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+            <div className="project-reveal flex flex-col gap-6 rounded-md border border-ashar-dark/10 border-l-4 border-l-ashar-gold bg-white p-6 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-ashar-gold">
                   Explore Sister Development
@@ -338,7 +329,7 @@ export default function ProjectDetailClient({ project, relatedProject }) {
               </div>
               <Link
                 href={`/projects/${relatedProject.slug}`}
-                className="inline-flex w-fit shrink-0 items-center gap-2 rounded-sm bg-ashar-gold px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-ashar-gold-dark"
+                className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-ashar-gold px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-ashar-navy transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-ashar-gold-dark hover:shadow-md active:scale-95"
               >
                 <span>Discover {relatedProject.shortName}</span>
                 <ArrowUpRight className="h-4 w-4" />
@@ -351,13 +342,40 @@ export default function ProjectDetailClient({ project, relatedProject }) {
       {/* PROJECT ENQUIRY */}
       <EnquirySection defaultProject={project.shortName} />
 
-      {/* FULLSCREEN MODAL */}
-      <FullscreenPanoramaModal
-        panorama={activeFullscreen}
-        playlist={project.panoramas}
-        onClose={() => setActiveFullscreen(null)}
-        onSelectPanorama={(next) => setActiveFullscreen(next)}
-      />
+      {/* CLEAN IMAGE LIGHTBOX */}
+      {lightboxItem && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col bg-ashar-navy/95 p-4 sm:p-8 text-white backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightboxItem(null)}
+        >
+          <div className="flex items-center justify-between pb-4">
+            <h3 className="font-display text-base sm:text-xl font-bold text-white">
+              {lightboxItem.title}
+            </h3>
+            <button
+              type="button"
+              onClick={() => setLightboxItem(null)}
+              aria-label="Close preview"
+              className="flex h-9 items-center gap-1.5 rounded-full bg-ashar-gold px-4 text-xs font-semibold uppercase tracking-[0.14em] text-ashar-navy transition hover:bg-ashar-gold-dark"
+            >
+              <X className="h-4 w-4" />
+              <span>Close</span>
+            </button>
+          </div>
+          <div
+            className="flex-1 min-h-0 flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={lightboxItem.src}
+              alt={lightboxItem.title}
+              className="max-h-full max-w-full rounded-md object-contain shadow-2xl"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -143,16 +143,18 @@ export default function PanoramaViewer({
     return (
       <div
         ref={containerRef}
-        className={`relative w-full overflow-hidden bg-ashar-navy ${className}`}
+        className={`relative flex items-center justify-center w-full overflow-hidden bg-ashar-navy ${
+          isFullscreenModal ? "p-3 sm:p-6 md:p-8" : ""
+        } ${className}`}
       >
         <img
           src={src}
           alt={title || "Architectural visualisation"}
-          className="h-full w-full object-cover"
+          className="max-h-full max-w-full object-contain"
           loading="lazy"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ashar-navy/80 via-transparent to-ashar-navy/30" />
-        <div className="absolute left-4 top-4 sm:left-6 sm:top-6 flex items-center gap-2 rounded-sm bg-ashar-navy/85 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-white">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ashar-navy/60 via-transparent to-ashar-navy/20" />
+        <div className="absolute left-4 top-4 sm:left-6 sm:top-6 flex items-center gap-2 rounded-full bg-ashar-navy/85 px-3 py-1.5 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.16em] text-white">
           <Eye className="h-3.5 w-3.5 text-ashar-gold" />
           <span>Conceptual Preview</span>
         </div>
@@ -197,7 +199,7 @@ export default function PanoramaViewer({
             type="button"
             onClick={handleResetView}
             aria-label="Reset camera view"
-            className="flex h-9 w-9 items-center justify-center rounded-sm border border-white/25 bg-ashar-navy/80 text-white backdrop-blur-md transition hover:border-ashar-gold hover:text-ashar-gold"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-ashar-navy/80 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-ashar-gold hover:text-ashar-gold active:scale-95"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -206,7 +208,7 @@ export default function PanoramaViewer({
               type="button"
               onClick={onOpenFullscreen}
               aria-label="Open fullscreen 360° view"
-              className="flex h-9 items-center gap-1.5 rounded-sm bg-ashar-gold px-4 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-ashar-gold-dark"
+              className="flex h-9 items-center gap-1.5 rounded-full bg-ashar-gold px-4 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] text-ashar-navy transition-all duration-300 hover:scale-105 hover:bg-ashar-gold-dark active:scale-95"
             >
               <Maximize2 className="h-3.5 w-3.5" />
               <span className="hidden md:inline">Fullscreen</span>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X, ChevronDown, Phone } from "lucide-react";
+import { Menu, X, ChevronDown, PhoneCall } from "lucide-react";
 
 const MENU_ITEMS = [
   {
@@ -23,15 +23,15 @@ const MENU_ITEMS = [
     label: "Residential",
     children: [
       { label: "Anantam Homes, Sirsa", href: "/projects/anantam-homes-sirsa" },
-      { label: "Ongoing Projects (Demo)", href: "/#projects" },
+      { label: "Masterplan & Plots (1–348)", href: "/#masterplan" },
     ],
   },
   {
     key: "retail",
     label: "Retail",
     children: [
-      { label: "Parkcity Mall — Retail", href: "/projects/parkcity-mall" },
-      { label: "360° Retail Gallery", href: "/#gallery" },
+      { label: "Parkcity Mall", href: "/projects/parkcity-mall" },
+      { label: "Monsoon Mall Views", href: "/#mall-views" },
     ],
   },
   {
@@ -39,15 +39,15 @@ const MENU_ITEMS = [
     label: "Commercial",
     children: [
       { label: "Parkcity Mall — Commercial", href: "/projects/parkcity-mall" },
-      { label: "Commercial Overview", href: "/#projects" },
+      { label: "Our Current Projects", href: "/#projects" },
     ],
   },
   {
     key: "community",
     label: "Community",
     children: [
-      { label: "Architectural Experiences", href: "/#experiences" },
-      { label: "360° Panorama Archive", href: "/#gallery" },
+      { label: "Township Masterplan", href: "/#masterplan" },
+      { label: "Mall Proposed Views", href: "/#mall-views" },
     ],
   },
   {
@@ -55,7 +55,7 @@ const MENU_ITEMS = [
     label: "Contact",
     children: [
       { label: "Enquire Now", href: "/#enquiry" },
-      { label: "Demo Contact Details", href: "/#enquiry" },
+      { label: "Site Locations (Sirsa)", href: "/#enquiry" },
     ],
   },
 ];
@@ -93,44 +93,54 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full">
-      {/* Main White Header: Centered Logo + Right Hamburger (Desktop & Mobile) */}
+    <header className="fixed inset-x-0 top-0 z-40 w-full">
+      {/* Main Header: Transparent at top, Warm Off-White (#F7F5F3) on scroll */}
       <div
-        className={`bg-white text-ashar-dark transition-shadow duration-300 ${
-          scrolled ? "shadow-md" : "border-b border-ashar-dark/10"
+        className={`text-ashar-dark transition-all duration-300 ${
+          scrolled || drawerOpen
+            ? "border-b border-ashar-dark/10 bg-ashar-light/95 shadow-md backdrop-blur-md"
+            : "bg-transparent"
         }`}
       >
-        <div className="mx-auto grid max-w-7xl grid-cols-3 items-center px-4 py-3.5 sm:px-6 lg:px-10">
-          {/* Left: Enquire CTA on sm+ */}
-          <div className="flex items-center justify-start">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:px-6 sm:py-2.5 lg:px-10">
+          {/* Left: Circular Brand Logo */}
+          <div className="flex shrink-0 items-center justify-start">
             <Link
-              href="/#enquiry"
-              className="hidden sm:inline-flex items-center gap-2 rounded-sm bg-ashar-gold px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-ashar-gold-dark"
+              href="/"
+              aria-label="Home"
+              className="block rounded-full bg-white p-1 shadow-md transition-transform duration-300 hover:scale-105"
             >
-              <Phone className="h-3.5 w-3.5" />
-              <span>Enquire Now</span>
+              <img
+                src="/images/logo.png"
+                alt="Park City Logo"
+                className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 lg:h-[112px] lg:w-[112px] rounded-full object-contain"
+              />
             </Link>
           </div>
 
-          {/* Center: Brand Logo */}
-          <div className="flex justify-center">
-            <Link href="/" className="text-center leading-none">
-              <span className="block font-display text-base sm:text-lg md:text-xl font-bold tracking-[0.08em] uppercase text-ashar-navy whitespace-nowrap">
-                PARKCITY <span className="text-ashar-gold">&amp;</span> ANANTAM
-              </span>
-              <span className="hidden sm:block text-[9px] font-medium uppercase tracking-[0.22em] text-ashar-muted mt-1">
-                Architectural Showcase
-              </span>
-            </Link>
+          {/* Center: Small Responsive Enquire Now Button */}
+          <div className="flex justify-center min-w-0">
+            <a
+              href="tel:9542970000"
+              className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-ashar-gold px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 md:px-4 md:py-2 text-[9px] sm:text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.06em] sm:tracking-[0.12em] text-ashar-navy shadow-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-ashar-gold-dark hover:shadow-md active:scale-95 whitespace-nowrap"
+            >
+              <PhoneCall className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span className="hidden sm:inline">Enquire Now · 9542970000</span>
+              <span className="sm:hidden">9542970000</span>
+            </a>
           </div>
 
           {/* Right: Hamburger Button on ALL screens */}
-          <div className="flex items-center justify-end">
+          <div className="flex shrink-0 items-center justify-end">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open navigation menu"
-              className="flex h-10 w-10 items-center justify-center rounded-sm border border-ashar-dark/15 bg-white text-ashar-navy transition hover:border-ashar-gold hover:text-ashar-gold"
+              className={`flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-ashar-gold hover:text-ashar-gold hover:shadow-sm active:scale-95 ${
+                scrolled || drawerOpen
+                  ? "border-ashar-dark/15 bg-ashar-light text-ashar-navy"
+                  : "border-white/40 bg-ashar-navy/45 text-white backdrop-blur-xs"
+              }`}
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -214,16 +224,6 @@ export default function Navbar() {
                 );
               })}
             </nav>
-
-            <div className="border-t border-white/10 px-8 py-6">
-              <Link
-                href="/#enquiry"
-                onClick={() => setDrawerOpen(false)}
-                className="flex w-full items-center justify-center rounded-sm bg-ashar-gold py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-ashar-gold-dark"
-              >
-                Enquire Now
-              </Link>
-            </div>
           </aside>
         </div>
       )}

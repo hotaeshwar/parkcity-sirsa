@@ -6,16 +6,16 @@
   --font-serif: "Playfair Display", Georgia, serif;
   --font-sans: "Montserrat", system-ui, -apple-system, sans-serif;
 
-  /* Exact Ashar.in color palette */
-  --color-ashar-gold: #c88a24;
-  --color-ashar-gold-dark: #a97219;
-  --color-ashar-navy: #182e37;
-  --color-ashar-navy-deep: #17333e;
-  --color-ashar-dark: #231f20;
-  --color-ashar-text: #30343a;
-  --color-ashar-light: #ffffff;
-  --color-ashar-cream: #f8f9fa;
-  --color-ashar-muted: #6c757d;
+  /* Brand colour codes: Deep Navy Blue #1D2338, Golden Yellow #E5C353, Warm Off-White #F7F5F3 */
+  --color-ashar-gold: #e5c353;
+  --color-ashar-gold-dark: #d1ae3c;
+  --color-ashar-navy: #1d2338;
+  --color-ashar-navy-deep: #1d2338;
+  --color-ashar-dark: #1d2338;
+  --color-ashar-text: #1d2338;
+  --color-ashar-light: #f7f5f3;
+  --color-ashar-cream: #f7f5f3;
+  --color-ashar-muted: #2c3452;
 }
 
 html.lenis,
@@ -36,8 +36,8 @@ html.lenis body {
 }
 
 body {
-  background-color: #ffffff;
-  color: #30343a;
+  background-color: #f7f5f3;
+  color: #1d2338;
   font-family: "Montserrat", system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
 }

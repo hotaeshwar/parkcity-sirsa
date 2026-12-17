@@ -101,7 +101,7 @@ export default function FullscreenPanoramaModal({
             type="button"
             onClick={onClose}
             aria-label="Close fullscreen 360° viewer"
-            className="flex h-9 items-center gap-1.5 rounded-sm bg-ashar-gold px-4 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-ashar-gold-dark"
+            className="flex h-9 items-center gap-1.5 rounded-full bg-ashar-gold px-4 text-xs font-semibold uppercase tracking-[0.16em] text-ashar-navy transition-all duration-300 hover:scale-105 hover:bg-ashar-gold-dark active:scale-95"
           >
             <X className="h-4 w-4" />
             <span className="hidden sm:inline">Close</span>

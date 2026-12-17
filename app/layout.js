@@ -4,9 +4,14 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export const metadata = {
-  title: "Parkcity Mall & Anantam Homes, Sirsa | 360° Architectural Showcase",
+  title: "Parkcity Mall & Anantam Homes, Sirsa",
   description:
-    "Spaces That Inspire. Experiences That Last. Explore Parkcity Mall and Anantam Homes, Sirsa through interactive 360-degree conceptual architectural panoramas.",
+    "Spaces That Inspire. Experiences That Last. Explore Parkcity Mall and Anantam Homes, Sirsa.",
+  icons: {
+    icon: "/images/logo.png",
+    shortcut: "/images/logo.png",
+    apple: "/images/logo.png",
+  },
 };
 
 export default function RootLayout({ children }) {
